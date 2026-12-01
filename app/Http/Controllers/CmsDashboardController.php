@@ -11,6 +11,9 @@ use App\Models\Committee;
 use App\Models\Member;
 use App\Models\Organization;
 use App\Models\User;
+use App\Models\WebsiteVisit;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -18,7 +21,6 @@ class CmsDashboardController extends Controller
 {
     public function index(): View
     {
-        // Counts only; no records or columns beyond each model's table are assumed.
         $stats = [
             'members' => Member::count(),
             'barangays' => Barangay::count(),
@@ -31,6 +33,68 @@ class CmsDashboardController extends Controller
             'users' => Schema::hasTable('users') ? User::count() : 0,
         ];
 
-        return view('dashboard.index', compact('stats'));
+        $timezone = config('app.timezone', 'Asia/Manila');
+
+        $todayStart = Carbon::now($timezone)
+            ->startOfDay()
+            ->utc();
+
+        $tomorrowStart = Carbon::now($timezone)
+            ->startOfDay()
+            ->addDay()
+            ->utc();
+
+
+        $monthStart = Carbon::now($timezone)->startOfMonth();
+        $nextMonthStart = $monthStart->copy()->addMonth();
+
+        $thirtyDaysAgo = Carbon::now($timezone)->subDays(29)->startOfDay();
+
+        $todayVisits = WebsiteVisit::where('visited_at', '>=', $todayStart)
+            ->where('visited_at', '<', $tomorrowStart);
+
+        $monthVisits = WebsiteVisit::where('visited_at', '>=', $monthStart)
+            ->where('visited_at', '<', $nextMonthStart);
+
+        $analytics = [
+            'today_visitors' => (clone $todayVisits)
+                ->distinct()
+                ->count('visitor_hash'),
+
+            'today_page_views' => (clone $todayVisits)->count(),
+
+            'month_visitors' => (clone $monthVisits)
+                ->distinct()
+                ->count('visitor_hash'),
+
+            'all_page_views' => WebsiteVisit::count(),
+
+            'daily_traffic' => WebsiteVisit::where(
+                'visited_at',
+                '>=',
+                $thirtyDaysAgo
+            )
+                ->selectRaw('DATE(visited_at) as visit_date')
+                ->selectRaw('COUNT(*) as page_views')
+                ->selectRaw('COUNT(DISTINCT visitor_hash) as visitors')
+                ->groupBy(DB::raw('DATE(visited_at)'))
+                ->orderBy('visit_date')
+                ->get(),
+
+            'popular_pages' => WebsiteVisit::where(
+                'visited_at',
+                '>=',
+                $thirtyDaysAgo
+            )
+                ->select('page_path')
+                ->selectRaw('MAX(page_type) as page_type')
+                ->selectRaw('COUNT(*) as page_views')
+                ->groupBy('page_path')
+                ->orderByDesc('page_views')
+                ->limit(10)
+                ->get(),
+        ];
+
+        return view('dashboard.index', compact('stats', 'analytics'));
     }
 }

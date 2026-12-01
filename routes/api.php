@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\MemberAuthController;
 use App\Http\Controllers\SessionVotingController;
 use App\Http\Controllers\Api\OrganizationSettingsApiController;
 use App\Http\Controllers\Api\LisNotificationController;
+use App\Http\Controllers\Api\WebsiteAnalyticsApiController;
 
 // Organization Settings API
 Route::get(
@@ -15,6 +16,11 @@ Route::get(
 Route::post(
     '/internal/lis/document-submitted',
     [LisNotificationController::class, 'documentSubmitted']
+);
+
+Route::post(
+    '/internal/analytics/visit',
+    [WebsiteAnalyticsApiController::class, 'store']
 );
 
 Route::post('/member/login', [

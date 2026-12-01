@@ -46,6 +46,7 @@ return [
 
     'lis' => [
         'url' => env('LIS_URL', 'https://lis-staging-app.novulutions.com'),
+        'internal_api_token' => env('LIS_INTERNAL_API_TOKEN'),
     ],
 
 ];

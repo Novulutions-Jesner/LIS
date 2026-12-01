@@ -97,5 +97,163 @@
             <div class="small text-muted mt-3"><i class="fa-solid fa-circle-info me-1"></i>Counts reflect records currently stored in the database.</div>
         </div>
     </div>
+    {{-- Website Traffic Analytics --}}
+
+<div class="mt-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <h5 class="cms-section mb-1">Website Traffic</h5>
+            <div class="small text-muted">
+                Public LIS website visits · Last 30 days
+            </div>
+        </div>
+        <span class="badge bg-light text-dark border">
+            <i class="fa-solid fa-chart-line me-1"></i>
+            Live data
+        </span>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cms-stat">
+                <div class="cms-stat-label">Today's Visitors</div>
+                <div class="cms-stat-number">
+                    {{ number_format($analytics['today_visitors']) }}
+                </div>
+                <div class="small text-muted mt-2">
+                    Estimated unique browsers
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cms-stat">
+                <div class="cms-stat-label">Today's Page Views</div>
+                <div class="cms-stat-number">
+                    {{ number_format($analytics['today_page_views']) }}
+                </div>
+                <div class="small text-muted mt-2">
+                    Total public page visits
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cms-stat">
+                <div class="cms-stat-label">Monthly Visitors</div>
+                <div class="cms-stat-number">
+                    {{ number_format($analytics['month_visitors']) }}
+                </div>
+                <div class="small text-muted mt-2">
+                    Estimated unique browsers this month
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="cms-stat">
+                <div class="cms-stat-label">All-Time Page Views</div>
+                <div class="cms-stat-number">
+                    {{ number_format($analytics['all_page_views']) }}
+                </div>
+                <div class="small text-muted mt-2">
+                    Total recorded page views
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {{-- Daily Traffic --}}
+        <div class="col-12 col-xl-7">
+            <div class="cms-stat">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="cms-section mb-0">Daily Traffic</h6>
+                    <span class="small text-muted">Last 30 days</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">Visitors</th>
+                                <th class="text-end">Page Views</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($analytics['daily_traffic'] as $day)
+                                <tr>
+                                    <td>
+                                        {{ \Carbon\Carbon::parse($day->visit_date)->format('M d, Y') }}
+                                    </td>
+                                    <td class="text-end">
+                                        {{ number_format($day->visitors) }}
+                                    </td>
+                                    <td class="text-end">
+                                        {{ number_format($day->page_views) }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">
+                                        No traffic data recorded yet.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        {{-- Popular Pages --}}
+        <div class="col-12 col-xl-5">
+            <div class="cms-stat">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="cms-section mb-0">Popular Pages</h6>
+                    <span class="small text-muted">Top 10</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Page</th>
+                                <th class="text-end">Views</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($analytics['popular_pages'] as $page)
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-break">
+                                            {{ $page->page_path }}
+                                        </div>
+                                        <div class="small text-muted">
+                                            {{ ucfirst($page->page_type) }}
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-semibold">
+                                        {{ number_format($page->page_views) }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4">
+                                        No page data recorded yet.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+</div>
+
+
+
 @endsection
